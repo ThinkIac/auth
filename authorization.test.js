@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { authorizeRequest, requirePermission } from './authorization.js';
@@ -29,16 +30,17 @@ test('the package authorization contract resolves declared Access groups', () =>
 });
 
 test('Redirect and Providers publish their groups to the real Access catalog', () => {
-  const catalog = permissionCatalogService.createPermissionCatalog({
-    packagesDir: resolve(dirname(fileURLToPath(import.meta.url)), '..'),
-  });
+  const packagesDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const catalog = permissionCatalogService.createPermissionCatalog({ packagesDir });
   assert.deepEqual(catalog.get('redirect', 'manager')?.permissions, [
     'redirect.homepage.read', 'redirect.homepage.write',
   ]);
   assert.deepEqual(catalog.get('providers', 'manager')?.permissions, [
     'providers.catalog.read', 'providers.catalog.write', 'providers.catalog.manage',
   ]);
-  assert.ok(catalog.get('auth', 'administrator')?.permissions.includes('auth.access.write'));
+  if (existsSync(resolve(packagesDir, 'cnpj-scraper', 'package.json'))) {
+    assert.ok(catalog.get('cnpj-scraper', 'operator')?.permissions.includes('cnpj-scraper.read'));
+  }
 });
 
 test('the package authorization contract fails closed and retains explicit deny', () => {

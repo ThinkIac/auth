@@ -5,7 +5,7 @@ import test from 'node:test';
 
 const root = new URL('.', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('./package.json', root), 'utf8'));
-const source = ['./index.js', './services/permissions.js', './services/user-administration.js', './services/administration-ui.js', './adapters/administration.js'].map(file => readFileSync(new URL(file, root), 'utf8')).join('\n');
+const source = readFileSync(new URL('./index.js', root), 'utf8');
 const require = createRequire(import.meta.url);
 const { authorize } = require('./permissions.cjs');
 const { defaultPermissionCatalog } = require('./permission_catalog.cjs');
@@ -27,6 +27,8 @@ test('auth administration uses the same authorization resolver it provides', () 
     assert.match(source, /authorize\(\{[\s\S]*?catalog: permissionCatalog/);
     assert.match(source, /canManageAuth\(db, me, 'auth\.users\.read'\)/);
     assert.match(source, /canManageAuth\(db, me, 'auth\.users\.write'\)/);
+    assert.match(source, /canManageAuth\(db, me, 'auth\.settings\.write'\)/);
+    assert.match(source, /canManageAuth\(db, user, 'auth\.settings\.write'\)/);
     assert.match(source, /requireGlobalPermissionAdmin\(req, 'auth\.access\.read'\)/);
     assert.match(source, /requireGlobalPermissionAdmin\(req, 'auth\.access\.write'\)/);
 });

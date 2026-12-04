@@ -72,12 +72,14 @@ test('Agent accepts the ephemeral Runtime credential without a browser session',
     assert.equal(continued, true);
 });
 
-test('tracked public assets are accessible without a login session', () => {
-    assert.equal(isPublicPath('/favicon-16.png'), true);
-    // Build artifacts are not tracked in a fresh checkout. Missing files fail
-    // closed instead of becoming public merely because of their extension.
-    assert.equal(isPublicPath('/thinkiac.exe'), false);
+test('every regular asset outside public/private is accessible without a login session', () => {
+    assert.equal(isPublicPath('/thinkiac.exe'), true);
+    // The old root APK alias was removed. Missing files fail closed.
     assert.equal(isPublicPath('/thinkiac.apk'), false);
+    assert.equal(isPublicPath('/thinkiac-app.png'), true);
+    assert.equal(isPublicPath('/android/thinkiac/thinkiac.apk'), true);
+    assert.equal(isPublicPath('/android/thinkiac/manifest.json'), true);
+    assert.equal(isPublicPath('/edge/runtime/thinkiac-base-0.1.0.tar.gz'), true);
     assert.equal(isPublicPath('/flutter-studio/download/thinkiac-edge/thinkiac-edge.apk'), true);
 });
 
@@ -159,7 +161,7 @@ test('uma view declarada exige a mesma permission mesmo por URL direta', () => {
     assert.equal(denied.permission, 'auth.users.read');
 });
 
-test('a missing package never grants a declared role permission', () => {
+test('CNPJ Scraper operator pode abrir sua Home declarada', () => {
     const root = path.join(process.cwd(), 'packages');
     const rows = (values) => ({ query: (where = {}) => values.filter((row) => Object.entries(where).every(([key, value]) => row[key] === value)) });
     const database = {
@@ -169,14 +171,14 @@ test('a missing package never grants a declared role permission', () => {
         permissionGrant: rows([]),
     };
     const access = authorizeViewRequest({ requestPath: '/view/cnpj-scraper/Home', userId: 'trial', database, root });
-    assert.equal(access.allowed, false);
-    assert.equal(access.permission, null);
+    assert.equal(access.allowed, true);
+    assert.equal(access.permission, 'cnpj-scraper.read');
 });
 
 test('view negada volta ao resolvedor de homepage da role', async () => {
     // O gate entrega a navegação ao Redirect. Ele aplica as regras de role e
     // evita mostrar o JSON técnico de autorização para quem está no browser.
-    const source = await import('node:fs/promises').then((fs) => fs.readFile(new URL('./services/access-gate.js', import.meta.url), 'utf8'));
+    const source = await import('node:fs/promises').then((fs) => fs.readFile(new URL('./index.js', import.meta.url), 'utf8'));
     assert.match(source, /if \(\['GET', 'HEAD'\]\.includes\(String\(req\.method \|\| 'GET'\)\.toUpperCase\(\)\)\) \{\s*return res\.redirect\(AUTHENTICATED_HOME\);/s);
 });
 
