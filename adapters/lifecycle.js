@@ -1,5 +1,6 @@
 import '../runtime/config.js';
 import { provisionInitialAdmin, manageUserCommand } from '../services/local-users.js';
+import { changeUserPassword } from '../services/password-change.js';
 import { onResolveProxyToken as onResolveProxyTokenHandler, onRecordProxySpend as onRecordProxySpendHandler } from '../services/credentials.js';
 import { getProxy } from 'logos';
 import { setupUser as setupUserHandler } from '../services/lifecycle.js';
@@ -87,6 +88,23 @@ export async function updateUserCommand() {
      * @cli_runtime full
      */
     return manageUserCommand(getProxy('auth'), 'update');
+}
+
+export async function changePasswordCommand() {
+    /** @register_command change-password
+     * @description Changes a local user's password using AUTH_USER_ID, AUTH_USER_CURRENT_PASSWORD and AUTH_USER_PASSWORD. With a current password it verifies it (self-service); without one it acts as an operator reset.
+     * @cli_runtime full
+     */
+    const targetId = String(process.env.AUTH_USER_ID || '').trim();
+    if (!targetId) throw new Error('User not found. Set AUTH_USER_ID.');
+    const currentPassword = process.env.AUTH_USER_CURRENT_PASSWORD;
+    return changeUserPassword(getProxy('auth'), {
+        targetUserId: targetId,
+        actorUserId: currentPassword ? targetId : undefined,
+        currentPassword,
+        newPassword: process.env.AUTH_USER_PASSWORD,
+        operatorReset: !currentPassword,
+    });
 }
 
 export async function disableUserCommand() {

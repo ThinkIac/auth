@@ -116,6 +116,11 @@
       "public": false
     },
     {
+      "path": "change-password",
+      "method": "post",
+      "public": false
+    },
+    {
       "path": "revoke-invite",
       "method": "post",
       "public": false
@@ -388,6 +393,7 @@
     "list-users",
     "get-user",
     "update-user",
+    "change-password",
     "disable-user",
     "enable-user"
   ],
@@ -415,6 +421,7 @@
     "listUsersCommand",
     "getUserCommand",
     "updateUserCommand",
+    "changePasswordCommand",
     "disableUserCommand",
     "enableUserCommand",
     "initialSetupStatus",
@@ -441,6 +448,7 @@
     "listUsers",
     "updateSettings",
     "updateUser",
+    "changePassword",
     "revokeInvite",
     "tenantDiagnostics",
     "tenantResources",
