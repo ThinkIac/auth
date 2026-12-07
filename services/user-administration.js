@@ -3,6 +3,7 @@ import { normalizeUser } from './identity.js';
 import { validateUsername } from './local-users.js';
 import { hashPasswordAsync } from '../password-async.js';
 import { canManageAuth, assignRoleSelections, permissionCatalog } from './permissions.js';
+import { changeUserPassword } from './password-change.js';
 export async function listUsers(req, res) {
     const db = getProxy('auth');
     const me = db.user[req.user?.id];
@@ -93,6 +94,31 @@ export async function updateUser(req, res) {
             role: target.role,
         },
     };
+}
+
+export async function changePassword(req, res) {
+    const db = getProxy('auth');
+    const me = db.user[req.user?.id];
+    if (!me) return { status: 401, message: 'Login required.' };
+
+    const { userId, currentPassword, newPassword } = req.body || {};
+    const targetId = userId ? String(userId) : me.id;
+    const isSelf = targetId === me.id;
+    // An admin changing someone else's password is an operator reset and
+    // does not need that user's current password. Anyone else may only
+    // change their own password, proving the current one.
+    const operatorReset = !isSelf && canManageAuth(db, me, 'auth.users.write');
+    if (!isSelf && !operatorReset) {
+        return { status: 403, message: 'Only administrators can change another user\'s password.' };
+    }
+    try {
+        const { user } = await changeUserPassword(db, { targetUserId: targetId, actorUserId: me.id, currentPassword, newPassword, operatorReset });
+        // The password change revokes every session of the user, including
+        // this one: the client must log in again with the new password.
+        return { status: 200, user };
+    } catch (error) {
+        return { status: error.status || 400, message: error.message };
+    }
 }
 
 export async function deleteUser(req, res) {

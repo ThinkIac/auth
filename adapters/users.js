@@ -1,6 +1,7 @@
 import '../runtime/config.js';
 import { listUsers as listUsersHandler } from '../services/user-administration.js';
 import { updateUser as updateUserHandler } from '../services/user-administration.js';
+import { changePassword as changePasswordHandler } from '../services/user-administration.js';
 import { deleteUser as deleteUserHandler } from '../services/user-administration.js';
 import { createAccount as createAccountHandler } from '../services/user-administration.js';
 import { saveOnboarding as saveOnboardingHandler } from '../services/onboarding.js';
@@ -22,6 +23,19 @@ export async function updateUser(req, res) {
      * @requireCredential
      */
     return updateUserHandler(req, res);
+}
+
+export async function changePassword(req, res) {
+    /**
+     * @register_router change-password
+     * @method POST
+     * @requireCredential
+     *
+     * Generic password change: an authenticated user changes their own
+     * password (proving the current one), an administrator changes another
+     * user's password. The change revokes the user's sessions.
+     */
+    return changePasswordHandler(req, res);
 }
 
 export async function deleteUser(req, res) {
